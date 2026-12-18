@@ -9,11 +9,14 @@ on:
       - 'alps.json'
       - 'bin/**'
       - 'composer.json'
+      - 'docs/**'
       - 'migrations.php'
       - 'migrations-db.php'
       - 'public/**'
       - 'src/**'
+      - 'tags.html'
       - 'templates/**'
+      - 'tests/**'
       - 'var/**'
       - 'wasm/**'
   workflow_dispatch:
@@ -36,30 +39,52 @@ jobs:
           extensions: mbstring, pdo_sqlite
           coverage: none
           tools: none
-      - name: Compile the app into app.phar
-        run: |
-          composer install --no-interaction --prefer-dist --no-progress
-          composer sqlite:wasm
-          composer install --no-dev --no-interaction --prefer-dist --no-progress
-          composer compile
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: 'npm'
           cache-dependency-path: wasm/package-lock.json
+      - name: Install the app
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: API and HTML stories over HTTP
+        run: |
+          composer sqlite:test
+          ./vendor/bin/phpunit --filter 'HttpStoryTest|HtmlStoryTest'
+      - name: Japanese fonts for the screenshots
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+      - name: Screenshots of the story screens
+        run: ./vendor/bin/story-screens
+      # docs/ is the site root, so the stories in docs/stories link the diagram as ../alps.html.
+      - name: Draw the ALPS state diagram
+        run: |
+          npx --yes --package=@alps-asd/app-state-diagram@^2 asd --label title -o docs/alps.html alps.json
+          cp alps.json tags.html docs/
+      - name: Story Docs with the logs and the screenshots
+        run: ./vendor/bin/story-docs --alps=docs
+      - name: Compile the app into app.phar
+        run: |
+          composer sqlite:wasm
+          composer install --no-dev --no-interaction --prefer-dist --no-progress
+          composer compile
       - name: Run app.phar in PHP WebAssembly and bundle it for the browser
         working-directory: wasm
         run: |
           npm ci
           npm run smoke
           npm run build
-      - name: Draw the ALPS state diagram
-        run: npx --yes --package=@alps-asd/app-state-diagram@^2 asd --label title alps.json
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+          working-directory: docs
+      - name: Build the Story Docs pages
+        working-directory: docs
+        run: bundle exec jekyll build --destination ../_site --baseurl "/${{ github.event.repository.name }}"
+        env:
+          JEKYLL_ENV: production
       - name: Put the site together
         run: |
-          mkdir _site
           cp -R wasm/dist _site/play
-          cp alps.html tags.html alps.json _site/
           cat > _site/index.html <<'HTML'
           <!DOCTYPE html>
           <html lang="en">
