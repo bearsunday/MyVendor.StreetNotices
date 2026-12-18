@@ -11,3 +11,7 @@
 /autoload.php
 /preload.php
 /var/build/
+/app.phar
+/wasm/node_modules/
+/wasm/dist/
+/wasm/persist/
