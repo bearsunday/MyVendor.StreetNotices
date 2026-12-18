@@ -59,7 +59,7 @@ jobs:
         run: |
           mkdir _site
           cp -R wasm/dist _site/play
-          cp alps.html _site/alps.html
+          cp alps.html tags.html alps.json _site/
           cat > _site/index.html <<'HTML'
           <!DOCTYPE html>
           <html lang="en">
