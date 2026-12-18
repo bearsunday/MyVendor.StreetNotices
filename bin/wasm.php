@@ -21,12 +21,20 @@ $sessions = '/persist/street-notices-sessions';
 
 // Before Bootstrap, so a reset also recovers a broken database.
 if (($_SERVER['REQUEST_URI'] ?? '') === '/?reset') {
-    copy($seed, $database);
-    foreach (glob($sessions . '/*') ?: [] as $session) {
-        unlink($session);
+    header('Content-Type: text/plain; charset=UTF-8');
+    if (! copy($seed, $database)) {
+        http_response_code(500);
+        echo "デモのデータを戻せませんでした\n";
+        exit(0);
     }
 
-    header('Content-Type: text/plain; charset=UTF-8');
+    $kept = array_filter(glob($sessions . '/*') ?: [], static fn (string $session): bool => ! unlink($session));
+    if ($kept !== []) {
+        http_response_code(500);
+        echo "デモのデータは戻しましたが、セッションを消しきれませんでした\n";
+        exit(0);
+    }
+
     echo "デモのデータを初めの状態に戻しました\n";
     exit(0);
 }

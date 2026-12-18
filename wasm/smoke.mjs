@@ -2,7 +2,7 @@ import { PhpCgiNode } from 'php-cgi-wasm/PhpCgiNode';
 import phar from 'php-wasm-phar';
 import sqlite from 'php-wasm-sqlite';
 import mbstring from 'php-wasm-mbstring';
-import { readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 
 // PhpCgiNode keeps /persist in ./persist; start from the seed database every run.
 rmSync('persist', { recursive: true, force: true });
@@ -102,6 +102,22 @@ expect(r.status >= 500, 'an empty database does not fail');
 await request('GET', '/?reset');
 r = await request('GET', '/notices');
 expect(r.status === 200 && r.html.includes('class="goNotice"'), 'a reset does not bring the notices back');
+
+// A reset that cannot copy the seed says so and keeps the sessions; one that keeps a session says it is incomplete.
+await request('GET', '/office-notices');
+const sessions = readdirSync('persist/street-notices-sessions');
+// Read-only on the host: PHP's filesystem caches the file's node, so swapping the file for a directory would not show.
+chmodSync('persist/street-notices.sqlite3', 0o444);
+r = await request('GET', '/?reset');
+chmodSync('persist/street-notices.sqlite3', 0o644);
+expect(r.status === 500 && r.html.includes('戻せませんでした'), 'a failed copy is not reported');
+expect(sessions.length > 0 && readdirSync('persist/street-notices-sessions').length === sessions.length, 'a failed reset deletes sessions');
+mkdirSync('persist/street-notices-sessions/stuck');
+r = await request('GET', '/?reset');
+expect(r.status === 500 && r.html.includes('消しきれませんでした'), 'a session left behind is not reported');
+rmSync('persist/street-notices-sessions/stuck', { recursive: true });
+r = await request('GET', '/?reset');
+expect(r.status === 200 && r.html.includes('初めの状態に戻しました'), 'a reset after the failures does not succeed');
 
 r = await request('GET', '/?level=3');
 r = await request('GET', '/notices');
