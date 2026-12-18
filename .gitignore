@@ -6,8 +6,11 @@
 /var/log/
 /var/db/*.sqlite3
 /tests/Http/log/
-/docs/stories/
+/docs/storydoc/
+/docs/apidoc/
 /docs/alps.html
+/docs/alps.svg
+/docs/alps.*.svg
 /docs/alps.json
 /docs/tags.html
 /docs/Gemfile.lock

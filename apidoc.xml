@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<apidoc
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="./vendor/bear/api-doc/apidoc.xsd">
+    <appName>MyVendor\StreetNotices</appName>
+    <scheme>app</scheme>
+    <docDir>docs/apidoc</docDir>
+    <format>html,openapi,llms,bindings</format>
+    <title>Shopping Street Notices API</title>
+    <description>The office of a shopping street posts notices of sales and holidays; shoppers read them by date and by shop.</description>
+    <alps>alps.json</alps>
+</apidoc>

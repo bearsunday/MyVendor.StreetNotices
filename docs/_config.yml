@@ -1,5 +1,5 @@
-# Builds the Pages site of .github/workflows/pages.yml: the Story Docs in docs/stories, and the ALPS diagram,
-# alps.json and tags.html that the workflow copies here.
+# Builds the Pages site of .github/workflows/pages.yml: the index, the Story Docs in docs/storydoc, the API docs in
+# docs/apidoc, and the ALPS diagram, alps.json and tags.html that the workflow puts here. The demo goes in play/.
 title: Shopping Street Notices
 markdown: kramdown
 highlighter: rouge

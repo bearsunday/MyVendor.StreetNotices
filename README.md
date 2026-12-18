@@ -26,6 +26,7 @@ In production, set `STREET_NOTICES_ALLOWED_ORIGIN` to the origin the site is ser
 ```bash
 composer tests
 composer docs
+composer doc
 composer run-script --list
 ```
 
@@ -47,9 +48,12 @@ npm run build
 
 ## Documentation
 
+The site https://bearsunday.github.io/MyVendor.StreetNotices/ links the demo and the documents below.
+
 - [User stories](stories.md) — what the app does (Japanese)
 - [ALPS profile](alps.json) — vocabulary and transitions; `composer alps` draws its state diagram in `alps.html`, also published as the [ALPS diagram](https://bearsunday.github.io/MyVendor.StreetNotices/alps.html)
-- [Story Docs](https://bearsunday.github.io/MyVendor.StreetNotices/stories/) — every story run against the app, with a screenshot of each screen; `composer docs` generates them in `docs/stories`
+- [API docs](https://bearsunday.github.io/MyVendor.StreetNotices/apidoc/) — the resources with their parameters and responses, by BEAR.ApiDoc; `composer doc` generates them in `docs/apidoc`
+- [Story Docs](https://bearsunday.github.io/MyVendor.StreetNotices/storydoc/) — every story run against the app, with a screenshot of each screen and the ALPS diagram of its flow; `composer docs` generates them in `docs/storydoc`
 - [Kata map](kata.md) — the Kata used for each transition (Japanese)
 
 ## Links
