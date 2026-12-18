@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>事務局のお知らせ - 商店街のお知らせ</title>
+  <link rel="profile" href="../../alps.json">
+  <link rel="stylesheet" href="../css/level2.css">
+</head>
+<body>
+  <header>
+    <a href="officenoticelist.html">商店街のお知らせ 事務局</a>
+    <nav>
+      <a href="officenoticelist.html" class="goOfficeNoticeList" title="事務局のお知らせの一覧を見る">事務局のお知らせ</a>
+      <a href="noticelist.html" class="goNoticeList" title="お知らせの一覧を見る">買い物に来る人の画面へ</a>
+    </nav>
+  </header>
+  <main>
+    <section class="OfficeNoticeList">
+      <h1>事務局のお知らせ</h1>
+      <form method="get" action="officenotice.html" class="doCreateNotice">
+        <h2>お知らせを載せる</h2>
+        <label>題名 <input type="text" name="title" class="title" maxlength="50" required></label>
+        <label>本文 <textarea name="body" class="body" maxlength="1000" rows="5" required></textarea></label>
+        <fieldset>
+          <legend>出るお店（選ばないと商店街全体のお知らせ）</legend>
+          <label class="shopName"><input type="checkbox" name="shopIds[]" value="1" class="shopIds"> 八百屋 みどり屋</label>
+          <label class="shopName"><input type="checkbox" name="shopIds[]" value="2" class="shopIds"> 鮮魚 魚吉</label>
+          <label class="shopName"><input type="checkbox" name="shopIds[]" value="3" class="shopIds"> 精肉 ミートたなか</label>
+          <label class="shopName"><input type="checkbox" name="shopIds[]" value="4" class="shopIds"> 和菓子 こばやし</label>
+          <label class="shopName"><input type="checkbox" name="shopIds[]" value="5" class="shopIds"> パン工房 こむぎ</label>
+          <label class="shopName"><input type="checkbox" name="shopIds[]" value="6" class="shopIds"> ひだまり書店</label>
+          <label class="shopName"><input type="checkbox" name="shopIds[]" value="7" class="shopIds"> 喫茶 ほたる</label>
+          <label class="shopName"><input type="checkbox" name="shopIds[]" value="8" class="shopIds"> クリーニング 白鳥</label>
+        </fieldset>
+        <button type="submit" title="お知らせを載せる">載せる</button>
+      </form>
+      <h2>載せたお知らせ</h2>
+      <p class="empty">お知らせはまだありません</p>
+    </section>
+  </main>
+</body>
+</html>

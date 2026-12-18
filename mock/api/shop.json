@@ -1,0 +1,43 @@
+{
+    "shopId": 1,
+    "shopName": "八百屋 みどり屋",
+    "shopIntro": "朝どれの野菜と果物を並べています。",
+    "page": 1,
+    "lastPage": 2,
+    "notices": [
+        {
+            "noticeId": "d6661879-41d2-44d6-914a-55cab857ed74",
+            "title": "年末年始のお休み",
+            "postedAt": "2026-12-14T00:00:00Z"
+        },
+        {
+            "noticeId": "67a30631-0f67-4d83-8c01-03fd2d85aa35",
+            "title": "金曜の特売",
+            "postedAt": "2026-12-10T23:00:00Z"
+        },
+        {
+            "noticeId": "3469cf03-9f35-45dc-b2be-f9911ad9162b",
+            "title": "金曜の特売",
+            "postedAt": "2026-12-03T23:00:00Z"
+        }
+    ],
+    "_links": {
+        "self": {
+            "href": "/shop?shopId=1"
+        },
+        "goNotice": {
+            "href": "/notice{?noticeId}",
+            "templated": true
+        },
+        "goShop": {
+            "href": "/shop{?shopId,page}",
+            "templated": true
+        },
+        "goShopList": {
+            "href": "/shops"
+        },
+        "goNoticeList": {
+            "href": "/notices"
+        }
+    }
+}

@@ -1,0 +1,82 @@
+# 商店街のお知らせ（`MyVendor.StreetNotices`） — 遷移と Kata
+
+[alps.json](alps.json) の遷移を、どの Kata（[BEAR.Kata の索引](https://github.com/bearsunday/BEAR.Kata/blob/1.x/index.md)）で実装するかの対応。
+
+| 遷移 | リソース | Kata |
+|---|---|---|
+| `goNoticeList` | `GET app://self/notices` | `db-read-list-pager` `db-entity-factory` `hal-link` |
+| `goNotice` | `GET app://self/notice` | `api-get-hal-resource` `db-read-one-entity` `db-entity-factory` `not-found-response` `hal-link` |
+| `goShopList` | `GET app://self/shops` | `api-get-hal-resource` `hal-link` |
+| `goShop` | `GET app://self/shop` | `db-read-one-entity` `db-read-list-pager` `not-found-response` `hal-link` |
+| `goOfficeNoticeList` | `GET app://self/office-notices` | `db-read-list-pager` `db-entity-factory` `hal-link` |
+| `goOfficeNotice` | `GET app://self/office-notice` | `api-get-hal-resource` `db-read-one-entity` `db-entity-factory` `not-found-response` `hal-link` |
+| `doCreateNotice` | `POST app://self/office-notices` | `api-post-input-dto` `json-schema-validation` `db-command-write` `db-link-table-sync` `db-transactional` |
+| `doUpdateNotice` | `PUT app://self/notice-edit` | `api-post-input-dto` `json-schema-validation` `db-command-write` `db-link-table-sync` `db-transactional` `not-found-response` |
+| `doDeleteNotice` | `DELETE app://self/notice-delete` | `api-delete-no-content` `db-command-write` |
+
+どの遷移にも共通して使う Kata: `semantic-fake-data`、`json-schema-generated`、`fake-sql-query`。HTML のページは `page-resource-list`、`page-resource-qiq-detail`、`admin-prg-form`。ページの POST は `csrf-same-origin-protection`。
+
+## 実装の前に決めたこと
+
+選んだ Kata の「着手前チェック」が問うことへの答えと、Kata が決めない所で決めたこと。
+
+| 問い | 決めたこと |
+|---|---|
+| お知らせの自然キー | 無い。`noticeId` はアプリが INSERT の前に発行する文字列（UUID）にする。作成の応答は `201` と `Location` で、読み戻しは `Location` の GET に任せる。`lastInsertId` は使わない。 |
+| お店 | 最初から入れておく（seed）。`shopId` は整数で、入れておく順に振る。お店を書き換える遷移は無い。 |
+| `doCreateNotice`・`doUpdateNotice` の入力 | `title`・`body`・`shopIds` の 3 項目。`shopIds` はフォームから文字列の配列で届くので、入力クラス `NoticeInput` で、重複のない整数の list に直す（`api-post-input-dto` の「正規化を constructor に閉じる」）。`shopIds` が無いときは空の list。 |
+| `doUpdateNotice` の 3 状態 | 使わない（`api-put-tristate-input` は採らない）。直す画面のフォームはいつも全項目を送るので、PUT は題名・本文・お店をまとめて置き換える。`shopIds` が無い・空なら、お店を全部外す（商店街全体のお知らせ）。PATCH は使わない。 |
+| 入力の決まり | JSON Schema に書く。`title` は 1〜50 文字、`body` は 1〜1,000 文字で、どちらも `"pattern": "\\S"` で空白だけを断る。無いお店の `shopId` は、リソースがお店の一覧と突き合わせて 400。 |
+| 載せた日時 | `postedAt` は、注入した時計の今の時刻。保存と API は UTC の RFC 3339（秒まで）。直しても変えない。 |
+| お知らせとお店 | 多対多。`notice_shops` を `db-link-table-sync` の `clear` と `link` で置き換える。作成・直すは、お知らせの行とお店のつながりを `#[Transactional]` で 1 つにする。 |
+| 一覧の並び | お知らせは `postedAt` の新しい順、次に `noticeId`（同じ日時の並びは決めない、の実装）。お店は `shopId` の順。お知らせに出るお店も `shopId` の順。 |
+| ページング | お知らせの一覧・事務局のお知らせの一覧・お店のページのお知らせは、1 ページ 20 件で固定（`#[Pager]`）。範囲外の `page` は最初か最後のページに丸める。body は `page` と `lastPage` を持つ（0 件でも `lastPage` は 1）。お店の一覧はページングしない。 |
+| 一覧のお店 | お知らせの一覧の 1 ページ分のお知らせについて、お店を 1 回の SQL でまとめて読み（`notice_shop_list`）、リソースでお知らせごとに分ける。お知らせごとに読まない。 |
+| 商店街全体のお知らせ | お店のつながりが 0 件のお知らせ。お知らせの一覧には出て、お店のページの SQL は `notice_shops` を結ぶので出ない。 |
+| 見つからないとき | お知らせ・お店が無い GET と、無いお知らせを直す PUT は、例外を投げず 404 と `message` の body を返す。 |
+| 削除 | `notice_delete.sql` が、お店のつながり、お知らせの順に 2 文で消す。外部キーの CASCADE に頼らない。消したあと、もう無いお知らせへの削除も、`/office-notices` へ 303（ALPS の `doDeleteNotice` が idempotent で、決まり「もう一度消しても、結果は同じ」。Kata の 204・404 は採らない）。 |
+| 書き込みの応答 | 作成は `201` と `Location`（`/office-notice?noticeId=…`）で、body は `noticeId`。直すは `/office-notice?noticeId=…`、削除は `/office-notices` へ `303` と `Location`、body は空。400・404 は `message` を持つ body。 |
+| 専用のパス | ページが POST する遷移は専用のパスを持ち、App とページで同じにする。作成は `/office-notices`、直すは `/notice-edit`（App は PUT）、削除は `/notice-delete`（App は DELETE）。 |
+| 直す画面のお店 | `office-notice` の body は、選んだお店の `shopIds` と、チェックボックスに並べる全部のお店（`shops`）を持つ。事務局のお知らせの一覧も、作成のフォームのために全部のお店を持つ。 |
+| 本文の見せ方 | 文字のまま出し、改行だけを残す。Markdown や HTML として扱わない。 |
+| リンクの宣言と出し分け | 各状態から行ける遷移を `#[Link]` ですべて宣言する。ページ送りの「次へ」「前へ」は `page` と `lastPage` でテンプレートが出し分ける。 |
+| `#[Embed]` | 使わない。body はリテラルの配列を代入する。 |
+| link rel | ALPS の遷移の id をそのまま使う。 |
+
+## BDR の対応表
+
+- エンティティ: `Notice(noticeId, title, body, postedAt)`、`Shop(shopId, shopName, shopIntro)`、`NoticeShop(noticeId, shopId, shopName)`
+- テーブル: `shops(id, name, intro)`、`notices(id, title, body, posted_at)`、`notice_shops(notice_id FK, shop_id FK, PRIMARY KEY (notice_id, shop_id))`
+
+### 読み取り側（状態 → 読む SQL）
+
+| 状態 | 読む SQL（Query のメソッド → SQL id） | 持つ値 |
+|---|---|---|
+| `NoticeList` | `NoticeQueryInterface::list()` → `notice_list`（`#[Pager]`）、`NoticeShopQueryInterface::list()` → `notice_shop_list` | お知らせ（新しい順）と、それぞれのお店、`page`、`lastPage` |
+| `Notice` | `NoticeQueryInterface::item()` → `notice_item`、`notice_shop_list` | 1 件の全項目と、お店 |
+| `ShopList` | `ShopQueryInterface::list()` → `shop_list` | すべてのお店（`shopId` の順） |
+| `Shop` | `ShopQueryInterface::item()` → `shop_item`、`NoticeQueryInterface::listByShop()` → `notice_list_by_shop`（`#[Pager]`） | お店と、そのお店が出るお知らせ（新しい順）、`page`、`lastPage` |
+| `OfficeNoticeList` | `notice_list`、`notice_shop_list`、`shop_list` | `NoticeList` と同じお知らせと、作成のフォームに並べるお店 |
+| `OfficeNotice` | `notice_item`、`notice_shop_list`、`shop_list` | 1 件の全項目、選んだお店の `shopIds`、フォームに並べるお店 |
+
+### 書き込み側（遷移 → Command と、DB が守る不変条件）
+
+| 遷移 | Command → SQL id | DB が守ること | 繰り返したとき |
+|---|---|---|---|
+| `doCreateNotice` | `NoticeCommandInterface::add()` → `notice_add`、`NoticeShopCommandInterface::link()` → `notice_shop_link`（同じトランザクション） | `notice_shops` の主キー（同じお店を 2 回つながない）、`shop_id` が実在する（外部キー） | お知らせがもう 1 件できる |
+| `doUpdateNotice` | `NoticeCommandInterface::update()` → `notice_update`、`NoticeShopCommandInterface::clear()` → `notice_shop_clear`、`link()` → `notice_shop_link`（同じトランザクション） | `notice_update` は `posted_at` を書かない。主キーと外部キーは作成と同じ | 同じ結果 |
+| `doDeleteNotice` | `NoticeCommandInterface::delete()` → `notice_delete`（2 文） | `notice_shops` の外部キー。つながりを先に消す。`shops` は消さない | 同じ結果（0 行でも 303） |
+
+## 横断する Kata
+
+どの遷移にもかかわる関心ごとに、Kata を使うかどうかを決めた。使わないものは、使う日が来たときの Kata を書いておく。
+
+| 関心 | 決めたこと |
+|---|---|
+| ログインと権限 | 作らない。誰でも載せる・直す・消すができる（[stories.md](stories.md) のアクター）。事務局の人だけに分けるなら `admin-session-login` と `admin-auth-boundary`。 |
+| CSRF | ページの POST（`/office-notices`・`/notice-edit`・`/notice-delete`）を `csrf-same-origin-protection` で守る。ログインは無いが、別のサイトからフォームを送らせてお知らせを消させることを防ぐ。App のリソースには付けない。付け忘れを見つけるテストを入れる。same-origin の門は `STREET_NOTICES_ALLOWED_ORIGIN` があるときだけ開き、`ProdModule` はそれが無いと起動しない。トークンの無い POST は 403 で、「この操作はできませんでした。画面を開き直して、もう一度お試しください」と出す。 |
+| キャッシュ | 入れない。書き込みはすぐに買い物に来る人の画面に出す決まりで、件数も小さい。入れる日が来たら、お知らせの一覧とお店のページに `cacheable-leaf` と `cache-purge`。 |
+| 失敗の見せ方 | お知らせ・お店が見つからない 404 は、アプリの body の `message` をそのまま出さず、ページが `partial/Message` で決まりの文（「そのお知らせは見つかりません」「そのお店は見つかりません」）と一覧へのリンクを出す。無いお店を選んだ 400 も「そのお店は見つかりません」。入力の誤り（空の題名・本文、空白だけ、長すぎる、必須の引数が無い POST）は 400 で、決まりの文「題名と本文を入れてください。…」を出す。GET の番号に文字（400）と無いパス（404）は「そのページは見つかりません」。これらは `QiqErrorModule` の描く `templates/Error.php` が出し、例外を状態に変えるのは `ErrorPageHandler`（`QiqErrorHandler` の代わり。入力の検査の例外 `JsonSchemaRequestException` を 400 にし、戻り先のために要求のパスとメソッドを渡す）。戻るリンクは、事務局の画面（`/office-*`・`/notice-edit`・`/notice-delete`）なら事務局のお知らせの一覧、ほかはお知らせの一覧。エラーの JSON とサーバのパスは出さない。 |
+| 入口 | `/` は `/notices` へ 303。 |
+| 時刻 | 保存と API は UTC（RFC 3339）。ページは載せた日を日本の日付で出し、`<time datetime>` には UTC の値を残す。 |
+| アプリの外への知らせ | 作らない（[stories.md](stories.md) の「作らないもの」）。 |

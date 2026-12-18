@@ -1,0 +1,69 @@
+{
+    "page": 1,
+    "lastPage": 2,
+    "notices": [
+        {
+            "noticeId": "dc663db3-035c-450e-b46a-d447aebc2c14",
+            "title": "歳末大売り出し",
+            "postedAt": "2026-12-14T09:30:00Z",
+            "shops": []
+        },
+        {
+            "noticeId": "d6661879-41d2-44d6-914a-55cab857ed74",
+            "title": "年末年始のお休み",
+            "postedAt": "2026-12-14T00:00:00Z",
+            "shops": [
+                {
+                    "shopId": 1,
+                    "shopName": "八百屋 みどり屋"
+                },
+                {
+                    "shopId": 2,
+                    "shopName": "鮮魚 魚吉"
+                },
+                {
+                    "shopId": 3,
+                    "shopName": "精肉 ミートたなか"
+                }
+            ]
+        },
+        {
+            "noticeId": "ac63eb67-3e97-4082-8695-fd340301e957",
+            "title": "クリスマスケーキのご予約",
+            "postedAt": "2026-12-12T01:00:00Z",
+            "shops": [
+                {
+                    "shopId": 5,
+                    "shopName": "パン工房 こむぎ"
+                },
+                {
+                    "shopId": 7,
+                    "shopName": "喫茶 ほたる"
+                }
+            ]
+        }
+    ],
+    "_links": {
+        "self": {
+            "href": "/notices"
+        },
+        "goNotice": {
+            "href": "/notice{?noticeId}",
+            "templated": true
+        },
+        "goShop": {
+            "href": "/shop{?shopId,page}",
+            "templated": true
+        },
+        "goNoticeList": {
+            "href": "/notices{?page}",
+            "templated": true
+        },
+        "goShopList": {
+            "href": "/shops"
+        },
+        "goOfficeNoticeList": {
+            "href": "/office-notices"
+        }
+    }
+}

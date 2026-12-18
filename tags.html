@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><meta charset="utf-8"><title>商店街のお知らせ タグ語彙</title></head>
+<body>
+  <h1>商店街のお知らせ タグ語彙</h1>
+  <p><a href="alps.json"><code>alps.json</code></a> の <code>tag</code> に使うタグの定義。形式は asd の <a href="https://github.com/alps-asd/app-state-diagram/blob/v2.4.0/docs/tag-vocabulary.md">ALPS Tag Vocabulary</a> で、各タグは <code>&lt;dt&gt;</code> の <code>id</code>。</p>
+
+  <section data-facet="actor">
+    <h2>アクター（<code>actor-*</code>）</h2>
+    <dl>
+      <dt id="actor-office">事務局</dt><dd>事務局のお知らせの一覧から、お知らせを載せ、直し、消す。ログインはなく、何人いてもよく、どの人もすべてのお知らせを扱える。</dd>
+      <dt id="actor-shopper">買い物に来る人</dt><dd>ログインせずに、お知らせの一覧とお知らせ、お店の一覧とお店のページを見る。</dd>
+    </dl>
+  </section>
+
+  <section data-facet="flow">
+    <h2>ユーザーストーリー（<code>flow-*</code>）</h2>
+    <p>利用者が 1 つの目的を果たそうとして辿る遷移のまとまりで、途中で失敗して終わる所も含む。目的への道筋にない遷移は、状態を変えるものでもストーリーに入れない。</p>
+    <dl>
+      <dt id="flow-office-post-notice" data-actor="office" data-spans="feature-office">セールやお休みのお知らせを載せる</dt>
+      <dd>事務局が、事務局のお知らせの一覧から、題名・本文と出るお店を書いて、お知らせを載せる。
+        <p data-role="goal">買い物に来る人が、チラシを受け取らなくてもお知らせを読める。</p>
+        <p data-role="evidence">事務局のお知らせの一覧と、お知らせの一覧のいちばん上に、載せたお知らせが載せた日とともに出る。選んだお店のページにも出る。お店を選ばなかったお知らせは、お知らせの一覧にだけ出る。題名か本文が空のとき、長すぎるときは断られる。</p>
+      </dd>
+      <dt id="flow-shopper-see-new-notices" data-actor="shopper" data-spans="feature-notice">新しいお知らせを見る</dt>
+      <dd>買い物に来る人が、アプリを開いて、お知らせの一覧を見て、気になるお知らせを開く。
+        <p data-role="goal">セールやお休みを知って、買い物の予定を立てられる。</p>
+        <p data-role="evidence">お知らせの一覧に、載せた日時の新しい順に 1 ページ 20 件まで出て、題名・載せた日・出るお店の名前が分かる。21 件目からは次のページに出る。お知らせを開くと本文が出る。</p>
+      </dd>
+      <dt id="flow-shopper-check-shop-notices" data-actor="shopper" data-spans="feature-shop">お店のお知らせを確かめる</dt>
+      <dd>買い物に来る人が、お店の一覧か、お知らせに出るお店の名前からお店のページを開いて、そのお店のお知らせを見る。
+        <p data-role="goal">行きたいお店が開いているか、安くなっているかが分かる。</p>
+        <p data-role="evidence">お店のページに、名前と紹介と、そのお店が出るお知らせが新しい順に出る。何軒ものお店が出るお知らせは、出るどのお店のページにも出る。商店街全体のお知らせは出ない。お知らせのないお店には、そのことが出る。</p>
+      </dd>
+      <dt id="flow-office-fix-notice" data-actor="office" data-spans="feature-office">載せたお知らせを直す</dt>
+      <dd>事務局が、事務局のお知らせの一覧からお知らせを開いて、題名・本文・出るお店を直す。
+        <p data-role="goal">買い物に来る人に見せるお知らせが正しい。</p>
+        <p data-role="evidence">お知らせに直した内容が出て、載せた日と一覧での位置は変わらない。外したお店のページからは消え、足したお店のページに出る。同じ内容でもう一度直しても同じ結果になる。題名か本文を空にすると断られる。</p>
+      </dd>
+      <dt id="flow-office-remove-notice" data-actor="office" data-spans="feature-office">要らなくなったお知らせを消す</dt>
+      <dd>事務局が、事務局のお知らせの一覧からお知らせを開いて、消す。
+        <p data-role="goal">お知らせの一覧とお店のページに、要るお知らせだけが残っている。</p>
+        <p data-role="evidence">消したお知らせは、お知らせの一覧にもお店のページにも出ず、開くと見つからないと出る。出ていたお店は残る。もう一度消しても同じ結果になる。</p>
+      </dd>
+    </dl>
+  </section>
+
+  <section data-facet="feature">
+    <h2>機能領域（<code>feature-*</code>）</h2>
+    <p>図を絞り込むための機能のまとまり。状態を変える遷移は、どれか 1 つの機能領域に入る。</p>
+    <dl>
+      <dt id="feature-notice">お知らせを見る</dt><dd>買い物に来る人のお知らせの一覧とお知らせ。</dd>
+      <dt id="feature-shop">お店</dt><dd>お店の一覧とお店のページ。</dd>
+      <dt id="feature-office">事務局の作業</dt><dd>事務局のお知らせの一覧と、載せる・直す・消す。</dd>
+    </dl>
+  </section>
+</body>
+</html>
