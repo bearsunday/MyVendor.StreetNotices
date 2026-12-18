@@ -26,15 +26,20 @@ const php = new PhpCgiWorker85({
 
 // A new worker and a PHP instance refreshed after a non-zero exit both start with an
 // empty filesystem. The files option does not help: its download is not awaited.
+// build.mjs names the app.phar this worker runs (APP_VERSION, its hash); the marker file says
+// the loaded phar is that one, and the query keeps an HTTP-cached older phar out.
+const appMarker = `/app-${APP_VERSION}`;
+
 async function loadApp() {
-    if ((await php.analyzePath('/index.php')).exists) {
+    if ((await php.analyzePath(appMarker)).exists) {
         return;
     }
-    const response = await fetch('app.phar');
+    const response = await fetch(`app.phar?${APP_VERSION}`);
     if (!response.ok) {
         throw new Error(`app.phar: HTTP ${response.status}`);
     }
     await php.writeFile('/index.php', new Uint8Array(await response.arrayBuffer()));
+    await php.writeFile(appMarker, new Uint8Array());
 }
 
 // The forms check Sec-Fetch-Site, but the worker does not see it and php-cgi-wasm passes PHP no request headers.

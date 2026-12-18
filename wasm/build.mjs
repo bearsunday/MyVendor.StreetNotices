@@ -1,4 +1,5 @@
 import { build } from 'esbuild';
+import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,12 +12,16 @@ const modules = join(here, 'node_modules');
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist, { recursive: true });
 
+// The browser installs a new worker only when sw.js changes, so a new app.phar has to change it.
+const appVersion = createHash('sha256').update(readFileSync(join(app, 'app.phar'))).digest('hex').slice(0, 16);
+
 await build({
     entryPoints: [join(here, 'sw.js')],
     bundle: true,
     format: 'esm',
     outfile: join(dist, 'sw.js'),
     target: ['es2022'],
+    define: { APP_VERSION: JSON.stringify(appVersion) },
 });
 
 // The runtime names its wasm by content hash.
@@ -40,4 +45,4 @@ for (const [from, to] of copies) {
     cpSync(from, join(dist, to), { recursive: true });
 }
 
-console.log('built dist/');
+console.log(`built dist/ with app.phar ${appVersion}`);
