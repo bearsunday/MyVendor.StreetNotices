@@ -31,7 +31,8 @@ const php = new PhpCgiWorker85({
 const appMarker = `/app-${APP_VERSION}`;
 
 async function loadApp() {
-    if ((await php.analyzePath(appMarker)).exists) {
+    // Both: PHP can restart between the two writes below, leaving a marker without the app.
+    if ((await php.analyzePath(appMarker)).exists && (await php.analyzePath('/index.php')).exists) {
         return;
     }
     const response = await fetch(`app.phar?${APP_VERSION}`);
