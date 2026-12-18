@@ -7,6 +7,12 @@
 /var/db/*.sqlite3
 /tests/Http/log/
 /docs/stories/
+/docs/alps.html
+/docs/alps.json
+/docs/tags.html
+/docs/Gemfile.lock
+/docs/vendor/
+/docs/.bundle/
 /alps.html
 /autoload.php
 /preload.php

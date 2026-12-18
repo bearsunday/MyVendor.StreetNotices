@@ -1,0 +1,16 @@
+# Builds the Pages site of .github/workflows/pages.yml: the Story Docs in docs/stories, and the ALPS diagram,
+# alps.json and tags.html that the workflow copies here.
+title: Shopping Street Notices
+markdown: kramdown
+highlighter: rouge
+
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
+
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - vendor
