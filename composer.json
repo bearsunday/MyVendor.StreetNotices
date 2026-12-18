@@ -44,6 +44,12 @@
             "STREET_NOTICES_DB_DSN=sqlite:var/db/test.sqlite3 ./vendor/bin/doctrine-migrations migrate --no-interaction",
             "STREET_NOTICES_DB_DSN=sqlite:var/db/test.sqlite3 php bin/seed.php"
         ],
+        "sqlite:wasm": [
+            "rm -f var/db/wasm.sqlite3",
+            "STREET_NOTICES_DB_DSN=sqlite:var/db/wasm.sqlite3 ./vendor/bin/doctrine-migrations migrate --no-interaction",
+            "STREET_NOTICES_DB_DSN=sqlite:var/db/wasm.sqlite3 php bin/seed.php"
+        ],
+        "compile": "php bin/compile.php",
         "test": [
             "@sqlite:test",
             "./vendor/bin/phpunit"
@@ -65,6 +71,8 @@
         "schema": "Generate the response JSON Schemas in var/json_schema from var/fake",
         "sqlite:up": "Recreate the development database var/db/street-notices.sqlite3 with sample data",
         "sqlite:test": "Recreate the test database var/db/test.sqlite3 with sample data",
+        "sqlite:wasm": "Recreate var/db/wasm.sqlite3, the sample data the browser demo starts from",
+        "compile": "Compile prod-html-app into app.phar for the browser demo in wasm/ (after composer install --no-dev)",
         "test": "Recreate the test database and run the tests",
         "tests": "Check the coding standard and run the tests",
         "serve": "Start the built-in server at http://127.0.0.1:8080",

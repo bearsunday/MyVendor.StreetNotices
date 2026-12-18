@@ -1,0 +1,92 @@
+name: Pages
+
+on:
+  push:
+    branches: [1.x]
+  pull_request:
+    paths:
+      - '.github/workflows/pages.yml'
+      - 'alps.json'
+      - 'bin/**'
+      - 'composer.json'
+      - 'migrations.php'
+      - 'migrations-db.php'
+      - 'public/**'
+      - 'src/**'
+      - 'templates/**'
+      - 'var/**'
+      - 'wasm/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: mbstring, pdo_sqlite
+          coverage: none
+          tools: none
+      - name: Compile the app into app.phar
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          composer sqlite:wasm
+          composer install --no-dev --no-interaction --prefer-dist --no-progress
+          composer compile
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: wasm/package-lock.json
+      - name: Run app.phar in PHP WebAssembly and bundle it for the browser
+        working-directory: wasm
+        run: |
+          npm ci
+          npm run smoke
+          npm run build
+      - name: Draw the ALPS state diagram
+        run: npx --yes --package=@alps-asd/app-state-diagram@^2 asd --label title alps.json
+      - name: Put the site together
+        run: |
+          mkdir _site
+          cp -R wasm/dist _site/play
+          cp alps.html _site/alps.html
+          cat > _site/index.html <<'HTML'
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+              <meta charset="utf-8">
+              <meta http-equiv="refresh" content="0; url=./play/">
+              <title>Shopping Street Notices</title>
+          </head>
+          <body>
+              <p><a href="./play/">Shopping Street Notices</a></p>
+          </body>
+          </html>
+          HTML
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    if: github.ref == 'refs/heads/1.x'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
