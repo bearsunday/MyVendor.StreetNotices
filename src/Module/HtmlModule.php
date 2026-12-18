@@ -9,7 +9,7 @@ use BEAR\QiqModule\QiqErrorModule;
 use BEAR\QiqModule\QiqModule;
 use BEAR\Sunday\Extension\Error\ErrorInterface;
 use MyVendor\StreetNotices\Error\ErrorPageHandler;
-use MyVendor\StreetNotices\Renderer\AdHelpers;
+use MyVendor\StreetNotices\Renderer\StreetNoticesHelpers;
 use Override;
 use Qiq\Helpers;
 
@@ -21,6 +21,6 @@ final class HtmlModule extends AbstractAppModule
         $this->install(new QiqModule($this->appMeta->appDir . '/templates'));
         $this->install(new QiqErrorModule());
         $this->bind(ErrorInterface::class)->to(ErrorPageHandler::class);
-        $this->bind(Helpers::class)->to(AdHelpers::class);
+        $this->bind(Helpers::class)->to(StreetNoticesHelpers::class);
     }
 }

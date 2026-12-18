@@ -15,7 +15,7 @@ use function nl2br;
 use const ENT_QUOTES;
 
 /** Qiq's HTML helpers plus the CSRF field and the formats the templates share. */
-final class AdHelpers extends HtmlHelpers
+final class StreetNoticesHelpers extends HtmlHelpers
 {
     private const string JAPAN = 'Asia/Tokyo';
 
