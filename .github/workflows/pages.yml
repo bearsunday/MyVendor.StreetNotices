@@ -55,9 +55,15 @@ jobs:
       - name: Screenshots of the story screens
         run: ./vendor/bin/story-screens
       # docs/ is the site root, so the stories in docs/stories link the diagram as ../alps.html.
-      - name: Draw the ALPS state diagram
+      # story-docs shows alps.svg, and on each story the alps.<flow>.svg of its flow-* tag.
+      - name: Draw the ALPS state diagrams
         run: |
-          npx --yes --package=@alps-asd/app-state-diagram@^2 asd --label title -o docs/alps.html alps.json
+          asd() { npx --yes --package=@alps-asd/app-state-diagram@^2 asd "$@"; }
+          asd --label title -o docs/alps.html alps.json
+          asd -f svg --label title -o docs/alps.svg alps.json
+          for flow in $(jq -r '[.. | objects | .tag? // empty | splits(" +")] | unique[] | select(startswith("flow-"))' alps.json); do
+            asd -f svg --label title --tag "$flow" -o "docs/alps.$flow.svg" alps.json
+          done
           cp alps.json tags.html docs/
       - name: Story Docs with the logs and the screenshots
         run: ./vendor/bin/story-docs --alps=docs

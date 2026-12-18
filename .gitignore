@@ -8,6 +8,8 @@
 /tests/Http/log/
 /docs/stories/
 /docs/alps.html
+/docs/alps.svg
+/docs/alps.*.svg
 /docs/alps.json
 /docs/tags.html
 /docs/Gemfile.lock
