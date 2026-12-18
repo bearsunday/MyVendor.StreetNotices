@@ -1,7 +1,7 @@
 {
   "$schema": "https://alps-io.github.io/schemas/alps.json",
   "alps": {
-    "title": "商店街のお知らせ",
+    "title": "商店街のお知らせだよ",
     "doc": {"value": "商店街の事務局が、セールやお休みのお知らせを載せる。買い物に来る人は、新しいお知らせと、お店ごとのお知らせを見る。ログインはない。"},
     "link": [{"rel": "tag", "href": "tags.html"}],
     "descriptor": [
