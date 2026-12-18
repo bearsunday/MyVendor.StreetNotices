@@ -16,6 +16,7 @@
         "ray/media-query": "^1.2.1"
     },
     "require-dev": {
+        "bear/api-doc": "^1.13",
         "bear/devtools": "^1.11.1",
         "doctrine/coding-standard": "^14.0",
         "doctrine/migrations": "^3.9",
@@ -60,7 +61,8 @@
         ],
         "serve": "php -S 127.0.0.1:8080 -t public",
         "clean:screens": "rm -rf var/tmp/screens && mkdir -p var/tmp/screens",
-        "docs": "./vendor/bin/story-docs --alps=.",
+        "docs": "./vendor/bin/story-docs --alps=. --out=docs/storydoc",
+        "doc": "./vendor/bin/apidoc",
         "alps": "asd --label title alps.json",
         "story:accept": "./vendor/bin/story-accept",
         "cs": "./vendor/bin/phpcs",
@@ -77,7 +79,8 @@
         "tests": "Check the coding standard and run the tests",
         "serve": "Start the built-in server at http://127.0.0.1:8080",
         "clean:screens": "Empty var/tmp/screens before taking the screenshots of the built app",
-        "docs": "Generate Story Docs in docs/stories from the stories the tests run (run composer test first)",
+        "docs": "Generate Story Docs in docs/storydoc from the stories the tests run (run composer test first)",
+        "doc": "Generate the API docs in docs/apidoc with BEAR.ApiDoc",
         "alps": "Draw the state diagram of alps.json in alps.html with its titles (needs asd)",
         "story:accept": "Promote reviewed story snapshots from var/tmp/story-received to tests/Story/golden",
         "cs": "Check the coding standard",

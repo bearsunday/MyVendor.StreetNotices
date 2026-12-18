@@ -7,6 +7,7 @@ on:
     paths:
       - '.github/workflows/pages.yml'
       - 'alps.json'
+      - 'apidoc.xml'
       - 'bin/**'
       - 'composer.json'
       - 'docs/**'
@@ -54,7 +55,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-cjk
       - name: Screenshots of the story screens
         run: ./vendor/bin/story-screens
-      # docs/ is the site root, so the stories in docs/stories link the diagram as ../alps.html.
+      # docs/ is the site root, so the stories in docs/storydoc link the diagram as ../alps.html.
       # story-docs shows alps.svg, and on each story the alps.<flow>.svg of its flow-* tag.
       - name: Draw the ALPS state diagrams
         run: |
@@ -66,7 +67,13 @@ jobs:
           done
           cp alps.json tags.html docs/
       - name: Story Docs with the logs and the screenshots
-        run: ./vendor/bin/story-docs --alps=docs
+        run: ./vendor/bin/story-docs --alps=docs --out=docs/storydoc
+      # As BEAR.ApiDoc's reusable workflow does, with the ALPS diagram the API docs link as alps.html beside them.
+      - name: API docs
+        run: |
+          ./vendor/bin/apidoc
+          npx --yes @redocly/cli@2 build-docs docs/apidoc/openapi.json -o docs/apidoc/openapi.html
+          cp docs/alps.html docs/apidoc/alps.html
       - name: Compile the app into app.phar
         run: |
           composer sqlite:wasm
@@ -83,27 +90,13 @@ jobs:
           ruby-version: '3.3'
           bundler-cache: true
           working-directory: docs
-      - name: Build the Story Docs pages
+      - name: Build the site
         working-directory: docs
         run: bundle exec jekyll build --destination ../_site --baseurl "/${{ github.event.repository.name }}"
         env:
           JEKYLL_ENV: production
-      - name: Put the site together
-        run: |
-          cp -R wasm/dist _site/play
-          cat > _site/index.html <<'HTML'
-          <!DOCTYPE html>
-          <html lang="en">
-          <head>
-              <meta charset="utf-8">
-              <meta http-equiv="refresh" content="0; url=./play/">
-              <title>Shopping Street Notices</title>
-          </head>
-          <body>
-              <p><a href="./play/">Shopping Street Notices</a></p>
-          </body>
-          </html>
-          HTML
+      - name: Add the app that runs in the browser
+        run: cp -R wasm/dist _site/play
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
