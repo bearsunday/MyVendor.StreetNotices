@@ -23,6 +23,8 @@ Open http://127.0.0.1:8080/ in a browser. The office works from http://127.0.0.1
 
 In production, set `STREET_NOTICES_ALLOWED_ORIGIN` to the origin the site is served from (for example `https://notices.example.com`); the forms accept only posts from it.
 
+From the command line, `composer app get /notices` answers with the app resource and `composer page get /notices` with the page, both as HAL; `BEAR_CONTEXT=cli-html-app php bin/page.php get /notices` prints the HTML.
+
 ```bash
 composer tests
 composer docs

@@ -59,6 +59,8 @@
             "@test"
         ],
         "serve": "php -S 127.0.0.1:8080 -t public",
+        "app": "php bin/app.php",
+        "page": "php bin/page.php",
         "clean:screens": "rm -rf var/tmp/screens && mkdir -p var/tmp/screens",
         "docs": "./vendor/bin/story-docs --alps=.",
         "alps": "asd --label title alps.json",
@@ -76,6 +78,8 @@
         "test": "Recreate the test database and run the tests",
         "tests": "Check the coding standard and run the tests",
         "serve": "Start the built-in server at http://127.0.0.1:8080",
+        "app": "Request an app resource from the command line, e.g. composer app get /notices",
+        "page": "Request a page resource from the command line, e.g. composer page get /notices",
         "clean:screens": "Empty var/tmp/screens before taking the screenshots of the built app",
         "docs": "Generate Story Docs in docs/stories from the stories the tests run (run composer test first)",
         "alps": "Draw the state diagram of alps.json in alps.html with its titles (needs asd)",
