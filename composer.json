@@ -18,6 +18,8 @@
     "require-dev": {
         "bear/api-doc": "^1.13",
         "bear/devtools": "^1.11.1",
+        "bear/event-sourcing": "^0.5",
+        "bear/query-repository": "^1.22",
         "doctrine/coding-standard": "^14.0",
         "doctrine/migrations": "^3.9",
         "phpunit/phpunit": "^11.5"
