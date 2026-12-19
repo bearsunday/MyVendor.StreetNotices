@@ -8,8 +8,7 @@ use DateTimeInterface;
 use MyVendor\StreetNotices\Input\NoticeInput;
 
 /**
- * Each write is one transaction that has committed when the method returns, so a resource can
- * purge the cache after it and no read can store the state from before the write.
+ * Each write is one transaction that has committed when the method returns.
  */
 interface NoticeWriterInterface
 {
