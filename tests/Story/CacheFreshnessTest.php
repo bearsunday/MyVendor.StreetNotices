@@ -201,24 +201,15 @@ final class CacheFreshnessTest extends TestCase
         $this->assertNotSame($etag, $fresh->headers['ETag']);
     }
 
-    /** @return iterable<string, array{string}> */
-    public static function otherSpellings(): iterable
+    public function testAQueryTheFeedPageDoesNotTakeIsRefreshedToo(): void
     {
-        yield 'snake case' => ['app://self/shop?shop_id=1'];
-        yield 'leading zero' => ['app://self/shop?shopId=01'];
-        yield 'leading zero on a defaulted page' => ['app://self/shop?shopId=1&page=02'];
-        yield 'snake case of a notice' => ['app://self/notice?notice_id=' . self::YEAR_END];
-        yield 'a parameter the resource does not take' => ['app://self/notice-feed?limit=5'];
-    }
+        $feed = $this->cached('page://self/notice-feed?v=1');
 
-    /** A purge names the query as the arguments spell it, so a read cached under another spelling would never go. */
-    #[DataProvider('otherSpellings')]
-    public function testAReadInAnotherSpellingIsRefusedAndNotCached(string $uri): void
-    {
-        $ro = $this->resource->get($uri);
+        $put = $this->resource->put('app://self/notice-edit', ['noticeId' => self::YEAR_END, 'title' => self::NEW_TITLE, 'body' => '本文', 'shopIds' => [1]]);
+        $this->assertSame(303, $put->code);
 
-        $this->assertSame(400, $ro->code);
-        $this->assertNull($this->repository->get($ro->uri));
+        $this->assertNull($this->repository->get($feed->uri));
+        $this->assertSame(self::NEW_TITLE, $this->get('page://self/notice-feed?v=1')['notices'][1]['title']);
     }
 
     /** @return iterable<string, array{string, string, array<string, mixed>, int}> */

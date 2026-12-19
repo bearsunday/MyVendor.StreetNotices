@@ -8,6 +8,7 @@ use DateTimeInterface;
 use MyVendor\StreetNotices\Entity\NoticeShop;
 use MyVendor\StreetNotices\Input\NoticeInput;
 use MyVendor\StreetNotices\Query\NoticeCommandInterface;
+use MyVendor\StreetNotices\Query\NoticeQueryInterface;
 use MyVendor\StreetNotices\Query\NoticeShopCommandInterface;
 use MyVendor\StreetNotices\Query\NoticeShopQueryInterface;
 use Override;
@@ -22,6 +23,7 @@ class NoticeWriter implements NoticeWriterInterface
         private readonly NoticeCommandInterface $noticeCmd,
         private readonly NoticeShopCommandInterface $noticeShopCmd,
         private readonly NoticeShopQueryInterface $noticeShop,
+        private readonly NoticeQueryInterface $notice,
     ) {
     }
 
@@ -36,10 +38,15 @@ class NoticeWriter implements NoticeWriterInterface
     /** {@inheritDoc} */
     #[Override]
     #[Transactional]
-    public function update(string $noticeId, NoticeInput $input): array
+    public function update(string $noticeId, NoticeInput $input): array|null
     {
-        $formerShopIds = $this->shopIdsOf($noticeId);
+        // Checked after the UPDATE, which holds the write lock, so no delete can come before the links are written
         $this->noticeCmd->update($noticeId, $input->title, $input->body);
+        if ($this->notice->item($noticeId) === null) {
+            return null;
+        }
+
+        $formerShopIds = $this->shopIdsOf($noticeId);
         $this->noticeShopCmd->clear($noticeId);
         $this->link($noticeId, $input->shopIds);
 

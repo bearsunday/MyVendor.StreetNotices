@@ -7,12 +7,10 @@ namespace MyVendor\StreetNotices\Module;
 use BEAR\Csrf\CsrfModule;
 use BEAR\Package\AbstractAppModule;
 use BEAR\Package\PackageModule;
-use BEAR\RepositoryModule\Annotation\Cacheable;
 use BEAR\Resource\HalRenderer;
 use BEAR\Resource\Module\JsonSchemaModule;
 use BEAR\Resource\RenderInterface;
 use MyVendor\StreetNotices\Factory\NoticeFactory;
-use MyVendor\StreetNotices\Interceptor\CanonicalQueryInterceptor;
 use MyVendor\StreetNotices\Service\ClockInterface;
 use MyVendor\StreetNotices\Service\IdGeneratorInterface;
 use MyVendor\StreetNotices\Service\NoticePages;
@@ -45,11 +43,6 @@ final class AppModule extends AbstractAppModule
         $this->bind(RenderInterface::class)->annotatedWith('hal')->to(HalRenderer::class);
         $this->bind(NoticeFactory::class)->in(Scope::SINGLETON);
         $this->bind(NoticePages::class)->in(Scope::SINGLETON);
-        $this->bindInterceptor(
-            $this->matcher->annotatedWith(Cacheable::class),
-            $this->matcher->startsWith('onGet'),
-            [CanonicalQueryInterceptor::class],
-        );
         $this->bind(NoticeWriterInterface::class)->to(NoticeWriter::class);
         $this->bind(ClockInterface::class)->to(SystemClock::class);
         $this->bind(IdGeneratorInterface::class)->to(UuidGenerator::class);
