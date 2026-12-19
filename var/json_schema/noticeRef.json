@@ -6,6 +6,6 @@
     "required": ["noticeId"],
     "properties": {
         "noticeId": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
-        "changedShopIds": {"description": "The shops whose page the write changed; their cached pages are purged.", "type": "array", "items": {"type": "integer"}}
+        "shopIds": {"description": "The shops the notice is on; their cached pages are purged.", "type": "array", "items": {"type": "integer"}}
     }
 }

@@ -16,8 +16,6 @@ use Ray\InputQuery\Attribute\Input;
 
 use function array_diff;
 use function array_map;
-use function array_unique;
-use function array_values;
 
 /** Replaces the title, the body and the shops of a notice; the time it was posted stays. */
 class NoticeEdit extends ResourceObject
@@ -31,7 +29,7 @@ class NoticeEdit extends ResourceObject
     #[Purge(uri: 'app://self/notices')]
     #[Purge(uri: 'app://self/notice-feed')]
     #[Purge(uri: 'app://self/notice?noticeId={noticeId}')]
-    #[Purge(uri: 'app://self/shop?shopId={changedShopIds*}')]
+    #[Purge(uri: 'app://self/shop?shopId={shopIds*}')]
     #[JsonSchema(params: 'notice_update.json')]
     public function onPut(string $noticeId, #[Input]
     NoticeInput $input,): static
@@ -44,8 +42,7 @@ class NoticeEdit extends ResourceObject
             return $this;
         }
 
-        $formerShopIds = $this->writer->update($noticeId, $input);
-        if ($formerShopIds === null) {
+        if (! $this->writer->update($noticeId, $input)) {
             $this->code = Code::NOT_FOUND;
             $this->body = ['message' => 'Notice not found', 'noticeId' => $noticeId];
 
@@ -54,7 +51,7 @@ class NoticeEdit extends ResourceObject
 
         $this->code = Code::SEE_OTHER;
         $this->headers['Location'] = '/office-notice?noticeId=' . $noticeId;
-        $this->body = ['changedShopIds' => array_values(array_unique([...$formerShopIds, ...$input->shopIds]))];
+        $this->body = ['shopIds' => $input->shopIds];
 
         return $this;
     }

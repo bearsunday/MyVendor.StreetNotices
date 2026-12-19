@@ -14,9 +14,8 @@ interface NoticeWriterInterface
 {
     public function add(string $noticeId, NoticeInput $input, DateTimeInterface $postedAt): void;
 
-    /** @return list<int>|null The shops the notice was in before; null, with nothing written, when there is no such notice */
-    public function update(string $noticeId, NoticeInput $input): array|null;
+    /** @return bool false, with nothing written, when there is no such notice */
+    public function update(string $noticeId, NoticeInput $input): bool;
 
-    /** @return list<int> The shops the notice was in */
-    public function delete(string $noticeId): array;
+    public function delete(string $noticeId): void;
 }

@@ -8,6 +8,8 @@ use BEAR\QueryRepository\QueryRepositoryInterface;
 use BEAR\Resource\ResourceInterface;
 use BEAR\Resource\ResourceObject;
 use MyVendor\StreetNotices\Injector;
+use MyVendor\StreetNotices\Input\NoticeInput;
+use MyVendor\StreetNotices\Service\NoticeWriterInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -15,6 +17,7 @@ use function array_column;
 use function array_slice;
 use function assert;
 use function is_array;
+use function is_string;
 
 /**
  * With the cache on, a write shows at once on every page the notice is or was on, and leaves the pages of other
@@ -27,12 +30,14 @@ final class CacheFreshnessTest extends TestCase
 
     private ResourceInterface $resource;
     private QueryRepositoryInterface $repository;
+    private NoticeWriterInterface $writer;
 
     protected function setUp(): void
     {
         $injector = Injector::getOverrideInstance('test-hal-api-app', new CacheOnModule());
         $this->resource = $injector->getInstance(ResourceInterface::class);
         $this->repository = $injector->getInstance(QueryRepositoryInterface::class);
+        $this->writer = $injector->getInstance(NoticeWriterInterface::class);
     }
 
     public function testMovingANoticeToOtherShopsShowsOnTheShopsItLeftAndJoined(): void
@@ -187,6 +192,51 @@ final class CacheFreshnessTest extends TestCase
         $this->assertNotContains(self::YEAR_END, $this->noticeIdsOf(3));
     }
 
+    public function testPostingWithNoShopsSentRefreshesTheLists(): void
+    {
+        $shop = $this->cached('app://self/shop', ['shopId' => 1]);
+        $this->cached('app://self/notices');
+        $this->cached('app://self/notice-feed');
+
+        $this->postForTheWholeStreet();
+
+        $this->assertNotNull($this->repository->get($shop->uri));
+        $this->assertSame(self::NEW_TITLE, $this->get('app://self/notices')['notices'][0]['title']);
+        $this->assertSame(self::NEW_TITLE, $this->get('app://self/notice-feed')['notices'][0]['title']);
+    }
+
+    public function testEditingAWholeStreetNoticeWithNoShopsSentRefreshesTheLists(): void
+    {
+        $noticeId = $this->postForTheWholeStreet();
+        $shop = $this->cached('app://self/shop', ['shopId' => 1]);
+        $this->cached('app://self/notices');
+        $this->cached('app://self/notice-feed');
+        $this->cached('app://self/notice', ['noticeId' => $noticeId]);
+
+        $put = $this->resource->put('app://self/notice-edit', ['noticeId' => $noticeId, 'title' => '冬の福引き', 'body' => '本文']);
+        $this->assertSame(303, $put->code);
+
+        $this->assertNotNull($this->repository->get($shop->uri));
+        $this->assertSame('冬の福引き', $this->get('app://self/notices')['notices'][0]['title']);
+        $this->assertSame('冬の福引き', $this->get('app://self/notice-feed')['notices'][0]['title']);
+        $this->assertSame('冬の福引き', $this->get('app://self/notice', ['noticeId' => $noticeId])['title']);
+    }
+
+    public function testDeletingAWholeStreetNoticeRefreshesTheLists(): void
+    {
+        $noticeId = $this->postForTheWholeStreet();
+        $shop = $this->cached('app://self/shop', ['shopId' => 1]);
+        $this->cached('app://self/notices');
+        $this->cached('app://self/notice-feed');
+
+        $delete = $this->resource->delete('app://self/notice-delete', ['noticeId' => $noticeId]);
+        $this->assertSame(303, $delete->code);
+
+        $this->assertNotNull($this->repository->get($shop->uri));
+        $this->assertNotContains($noticeId, array_column($this->get('app://self/notices')['notices'], 'noticeId'));
+        $this->assertNotContains($noticeId, array_column($this->get('app://self/notice-feed')['notices'], 'noticeId'));
+    }
+
     public function testEditingRefreshesTheFeedPageTheHomepageRevalidates(): void
     {
         $feed = $this->cached('page://self/notice-feed');
@@ -210,6 +260,44 @@ final class CacheFreshnessTest extends TestCase
 
         $this->assertNull($this->repository->get($feed->uri));
         $this->assertSame(self::NEW_TITLE, $this->get('page://self/notice-feed?v=1')['notices'][1]['title']);
+    }
+
+    /** The writer commits without the resource, as when the purge after the commit fails; the same request again catches up. */
+    public function testDeletingAgainAfterAPurgeThatDidNotRunRefreshesTheShopsItWasOn(): void
+    {
+        $shopSecondPage = $this->cached('app://self/shop', ['shopId' => 1, 'page' => 2]);
+        $this->cached('app://self/shop', ['shopId' => 3]);
+        $otherShop = $this->cached('app://self/shop', ['shopId' => 4]);
+        $this->writer->delete(self::YEAR_END);
+
+        $this->assertSame(303, $this->resource->delete('app://self/notice-delete', ['noticeId' => self::YEAR_END])->code);
+
+        $this->assertNotContains(self::YEAR_END, $this->noticeIdsOf(3));
+        $this->assertNotContains(self::YEAR_END, $this->noticeIdsOf(1));
+        $this->assertSame(
+            array_slice(array_column($shopSecondPage['notices'], 'noticeId'), 1),
+            array_column($this->get('app://self/shop', ['shopId' => 1, 'page' => 2])['notices'], 'noticeId'),
+        );
+        $this->assertNotNull($this->repository->get($otherShop->uri));
+    }
+
+    public function testEditingAgainAfterAPurgeThatDidNotRunRefreshesTheShopsItLeft(): void
+    {
+        $firstOfSecondPage = $this->get('app://self/shop', ['shopId' => 1, 'page' => 2])['notices'][0]['noticeId'];
+        $this->cached('app://self/shop', ['shopId' => 1]);
+        $this->cached('app://self/shop', ['shopId' => 3]);
+        $otherShop = $this->cached('app://self/shop', ['shopId' => 4]);
+        $edit = ['noticeId' => self::YEAR_END, 'title' => self::NEW_TITLE, 'body' => '本文', 'shopIds' => [2, 5]];
+        $this->writer->update(self::YEAR_END, new NoticeInput(self::NEW_TITLE, '本文', [2, 5]));
+
+        $this->assertSame(303, $this->resource->put('app://self/notice-edit', $edit)->code);
+
+        $this->assertNotContains(self::YEAR_END, $this->noticeIdsOf(1));
+        $this->assertContains($firstOfSecondPage, $this->noticeIdsOf(1));
+        $this->assertNotContains(self::YEAR_END, $this->noticeIdsOf(3));
+        $this->assertContains(self::NEW_TITLE, array_column($this->get('app://self/shop', ['shopId' => 2])['notices'], 'title'));
+        $this->assertContains(self::YEAR_END, $this->noticeIdsOf(5));
+        $this->assertNotNull($this->repository->get($otherShop->uri));
     }
 
     /** @return iterable<string, array{string, string, array<string, mixed>, int}> */
@@ -265,6 +353,16 @@ final class CacheFreshnessTest extends TestCase
         assert(is_array($ro->body));
 
         return $ro;
+    }
+
+    /** Posts with no shopIds key, as the form does when no shop is checked. */
+    private function postForTheWholeStreet(): string
+    {
+        $post = $this->resource->post('app://self/office-notices', ['title' => self::NEW_TITLE, 'body' => '本文']);
+        $this->assertSame(201, $post->code);
+        assert(is_array($post->body) && is_string($post->body['noticeId']));
+
+        return $post->body['noticeId'];
     }
 
     /** @return list<string> */

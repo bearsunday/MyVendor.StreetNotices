@@ -20,13 +20,11 @@ class NoticeDelete extends ResourceObject
     #[Purge(uri: 'app://self/notices')]
     #[Purge(uri: 'app://self/notice-feed')]
     #[Purge(uri: 'app://self/notice?noticeId={noticeId}')]
-    #[Purge(uri: 'app://self/shop?shopId={changedShopIds*}')]
     public function onDelete(string $noticeId): static
     {
-        $formerShopIds = $this->writer->delete($noticeId);
+        $this->writer->delete($noticeId);
         $this->code = Code::SEE_OTHER;
         $this->headers['Location'] = '/office-notices';
-        $this->body = ['changedShopIds' => $formerShopIds];
 
         return $this;
     }

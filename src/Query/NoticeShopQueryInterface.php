@@ -18,4 +18,8 @@ interface NoticeShopQueryInterface
      */
     #[DbQuery('notice_shop_list')]
     public function list(array $noticeIds): array;
+
+    /** @return list<array{noticeId: string}> */
+    #[DbQuery('notice_id_list_by_shop')]
+    public function noticeIdsOf(int $shopId): array;
 }

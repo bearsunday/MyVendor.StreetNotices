@@ -66,7 +66,7 @@ class OfficeNotices extends ResourceObject
 
     #[Purge(uri: 'app://self/notices')]
     #[Purge(uri: 'app://self/notice-feed')]
-    #[Purge(uri: 'app://self/shop?shopId={changedShopIds*}')]
+    #[Purge(uri: 'app://self/shop?shopId={shopIds*}')]
     #[JsonSchema(schema: 'noticeRef.json', params: 'notice_create.json')]
     public function onPost(#[Input]
     NoticeInput $input,): static
@@ -84,7 +84,7 @@ class OfficeNotices extends ResourceObject
 
         $this->code = Code::CREATED;
         $this->headers['Location'] = '/office-notice?noticeId=' . $noticeId;
-        $this->body = ['noticeId' => $noticeId, 'changedShopIds' => $input->shopIds];
+        $this->body = ['noticeId' => $noticeId, 'shopIds' => $input->shopIds];
 
         return $this;
     }
