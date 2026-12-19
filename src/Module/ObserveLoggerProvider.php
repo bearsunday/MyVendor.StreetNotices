@@ -10,10 +10,8 @@ use Override;
 use Ray\Di\ProviderInterface;
 
 /**
- * Aliases the unannotated logger to the cache log's instance: one request, one tree.
- *
- * A provider, not toInstance() — a compiled injector serializes bindings, and an instance
- * on a binding splits the tree per process (and fails outright if it holds a closure).
+ * Gives the unannotated logger the cache log's instance, so one request writes one tree.
+ * Binding it with toInstance() splits the tree per process: the compiled injector serializes the binding.
  *
  * @implements ProviderInterface<SemanticLoggerInterface>
  */
