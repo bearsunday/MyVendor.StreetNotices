@@ -79,6 +79,16 @@ r = await request('GET', r.location);
 expect(r.status === 200 && r.html.includes(title), 'the posted notice does not show its title');
 r = await request('GET', '/notices');
 expect(r.html.includes(title), 'the notice list does not show the posted notice');
+r = await request('GET', '/shop?shopId=1');
+expect(r.html.includes(title), 'the shop does not show the posted notice');
+
+// Reset before any error page: a failed request restarts PHP, which empties the cache by itself.
+r = await request('GET', '/?reset');
+expect(r.status === 200 && r.html.includes('初めの状態に戻しました'), 'a reset does not say so');
+r = await request('GET', '/notices');
+expect(r.status === 200 && !r.html.includes(title), 'the posted notice is still in the list after a reset');
+r = await request('GET', '/shop?shopId=1');
+expect(r.status === 200 && !r.html.includes(title), 'the posted notice is still in the shop after a reset');
 
 // The rest runs with the wireframe look, through an error page.
 r = await request('GET', '/?level=2');
@@ -90,14 +100,9 @@ expect(r.status === 404 && r.html.includes('href="/notices"'), 'the not-found pa
 r = await request('GET', '/office-notices');
 expect(r.html.includes('/css/level2.css'), 'the chosen look is lost after an error page');
 
-r = await request('GET', '/?reset');
-expect(r.status === 200 && r.html.includes('初めの状態に戻しました'), 'a reset does not say so');
-r = await request('GET', '/notices');
-expect(r.status === 200 && !r.html.includes(title), 'the posted notice is still there after a reset');
-
-// A reset recovers a broken database.
+// A reset recovers a broken database. The office's pages are never cached, so they read the broken file.
 writeFileSync('persist/street-notices.sqlite3', '');
-r = await request('GET', '/notices');
+r = await request('GET', '/office-notices');
 expect(r.status >= 500, 'an empty database does not fail');
 await request('GET', '/?reset');
 r = await request('GET', '/notices');
