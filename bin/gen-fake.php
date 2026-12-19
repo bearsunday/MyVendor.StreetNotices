@@ -11,6 +11,7 @@ mt_srand(42);
 
 const NOW = '2026-12-15 10:00';
 const PER_PAGE = 20;
+const FEED_SIZE = 10;
 
 $out = dirname(__DIR__) . '/var/fake';
 @mkdir($out, 0755, true);
@@ -91,6 +92,7 @@ $shopChoices = array_map(static fn (array $s): array => ['shopId' => $s['shopId'
 $sorted = $newestFirst($notices);
 $noticeList = ['page' => 1, 'lastPage' => $lastPage($sorted), 'notices' => array_map($summary, array_slice($sorted, 0, PER_PAGE))];
 $officeNoticeList = $noticeList + ['shops' => $shopChoices];
+$noticeFeed = ['notices' => array_map($summary, array_slice($sorted, 0, FEED_SIZE))];
 
 $shown = array_values(array_filter($notices, static fn (array $n): bool => $n['title'] === '年末年始のお休み'))[0];
 $notice = $shown + ['shops' => $shopsOf($shown['noticeId'])];
@@ -125,6 +127,7 @@ $writeTable('shop.jsonl', $shops);
 $writeTable('notice.jsonl', $notices);
 $writeTable('noticeShop.jsonl', $noticeShops);
 $write('noticeList.json', $noticeList);
+$write('noticeFeed.json', $noticeFeed);
 $write('notice.json', $notice);
 $write('noticeRef.json', $noticeRef);
 $write('shopList.json', $shopList);

@@ -19,7 +19,7 @@ use function count;
 use function max;
 use function min;
 
-/** Pages of notices for the notice list, the office's list and a shop: 20 a page, newest first. */
+/** Pages of notices for the notice list, the office's list, a shop and the homepage feed, newest first. */
 final readonly class NoticePages
 {
     public const int PER_PAGE = 20;
@@ -39,6 +39,14 @@ final readonly class NoticePages
         return new NoticePage($page, $lastPage, $notices, $this->shopsByNotice($notices));
     }
 
+    /** The newest notices with their shops, on one page with no next page. */
+    public function latest(int $count): NoticePage
+    {
+        [, , $notices] = $this->page($this->notice->list($count), 1, $count);
+
+        return new NoticePage(1, 1, $notices, $this->shopsByNotice($notices));
+    }
+
     /** The notices the shop is in, without their shops. */
     public function ofShop(int $shopId, int $page): NoticePage
     {
@@ -48,9 +56,9 @@ final readonly class NoticePages
     }
 
     /** @return array{int, int, list<Notice>} */
-    private function page(PagesInterface $pages, int $page): array
+    private function page(PagesInterface $pages, int $page, int $perPage = self::PER_PAGE): array
     {
-        $lastPage = max(1, (int) ceil(count($pages) / self::PER_PAGE));
+        $lastPage = max(1, (int) ceil(count($pages) / $perPage));
         $page = min(max(1, $page), $lastPage);
         $noticePage = $pages[$page];
         assert($noticePage instanceof Page);

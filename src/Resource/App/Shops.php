@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MyVendor\StreetNotices\Resource\App;
 
+use BEAR\RepositoryModule\Annotation\Cacheable;
 use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\Annotation\Link;
 use BEAR\Resource\ResourceObject;
@@ -12,6 +13,7 @@ use MyVendor\StreetNotices\Query\ShopQueryInterface;
 
 use function array_map;
 
+#[Cacheable]
 class Shops extends ResourceObject
 {
     public function __construct(

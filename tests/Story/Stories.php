@@ -373,17 +373,46 @@ final class Stories
                 'description' => '消したお知らせは元に戻せず、事務局が開いても見つからない。',
                 'flow' => 'flow-office-remove-notice',
             ],
+
+            // flow-homepage-load-notices
+            'ホームページ係が新しいお知らせを 10 件読み込む' => [
+                'uri' => 'app://self/notice-feed',
+                'code' => 200,
+                'path' => '/notice-feed',
+                'body' => [
+                    'notices.0.title' => '歳末大売り出し',
+                    'notices.0.postedAt' => '2026-12-14T09:30:00Z',
+                    'notices.0.shops' => [],
+                    'notices.1.noticeId' => self::YEAR_END,
+                    'notices.1.title' => '年末年始のお休み',
+                    'notices.1.shops.0.shopName' => '八百屋 みどり屋',
+                    'notices.9.title' => '金曜の特売',
+                    'notices.9.postedAt' => '2026-11-26T23:00:00Z',
+                ],
+                'description' => '商店街のホームページが、新しいお知らせを載せた日時の新しい順に 10 件読み込む。題名・載せた日時（世界標準時）・出るお店の名前があり、商店街全体のお知らせにはお店がない。',
+                'flow' => 'flow-homepage-load-notices',
+            ],
         ];
     }
 
     /**
-     * Stories of a link the pages do not offer.
+     * Stories the HTML story test cannot follow: a link the pages do not offer, or a templated href in a JSON page.
      *
      * @return array<string, Story>
      */
     public static function apiOnly(): array
     {
-        return [];
+        return [
+            // flow-homepage-load-notices; tests/Http/NoticeFeedTest.php follows the templated goNotice of the page
+            'ホームページの一覧から、買い物に来る人の画面でお知らせを開く' => [
+                'uri' => 'app://self/notice-feed#link=self:goNotice?noticeId=' . self::YEAR_END,
+                'code' => 200,
+                'path' => '/notice',
+                'body' => ['title' => '年末年始のお休み', 'postedAt' => '2026-12-14T00:00:00Z'],
+                'description' => 'ホームページを見た人が、一覧のリンクから、買い物に来る人の画面でお知らせを開き、本文を読む。',
+                'flow' => 'flow-homepage-load-notices',
+            ],
+        ];
     }
 
     /** @param list<int> $shopIds */

@@ -14,6 +14,7 @@ $out = dirname(__DIR__) . '/var/json_schema';
 const DRAFT = 'https://json-schema.org/draft/2020-12/schema';
 const UUID = '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$';
 const PER_PAGE = 20;
+const FEED_SIZE = 10;
 
 function ceilToNice(int $n): int
 {
@@ -96,6 +97,14 @@ $schemas = [
         'type' => 'object',
         'required' => ['page', 'lastPage', 'notices'],
         'properties' => ['page' => $page, 'lastPage' => $lastPage, 'notices' => $noticeSummaries],
+    ],
+    'noticeFeed.json' => [
+        '$schema' => DRAFT,
+        'title' => 'NoticeFeed',
+        'description' => 'The ' . FEED_SIZE . ' newest notices with their shops, for the shopping street website. No body, no pages.',
+        'type' => 'object',
+        'required' => ['notices'],
+        'properties' => ['notices' => ['maxItems' => FEED_SIZE] + $noticeSummaries],
     ],
     'notice.json' => [
         '$schema' => DRAFT,

@@ -15,7 +15,7 @@ class ResourceStoryTest extends AbstractStoryTest
     #[Override]
     protected function newResource(): ResourceInterface
     {
-        return StoryResource::create('MyVendor\StreetNotices', 'test-hal-api-app');
+        return StoryResource::create('MyVendor\StreetNotices', 'test-hal-api-app', overrideModule: new CacheOnModule());
     }
 
     /** @param array<string, mixed> $body */
