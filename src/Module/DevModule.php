@@ -21,12 +21,8 @@ use Ray\Di\Scope;
 use Symfony\Component\Cache\Adapter\AdapterInterface;
 
 /**
- * Observation context: `dev-` prefix on the app context (`dev-hal-app`, `cli-dev-hal-app`).
- *
- * A context module inherits the whole inner chain, so it renames the chain's own
- * InvokerInterface and decorates it in place. Re-providing a wrapped PackageModule here
- * registers the package pointcuts a second time and every interceptor runs twice — the log
- * shows it as a scope nested in itself.
+ * Installed by a context with the `dev-` prefix (`dev-hal-app`, `cli-dev-hal-app`).
+ * Installing PackageModule again here makes every interceptor run twice.
  */
 final class DevModule extends AbstractAppModule
 {
