@@ -13,7 +13,6 @@ use BEAR\EventSourcing\Resource\FileBodyStore;
 use BEAR\EventSourcing\Resource\SemanticLogInvoker;
 use BEAR\Package\AbstractAppModule;
 use BEAR\QueryRepository\DevQueryRepositoryLogModule;
-use BEAR\RepositoryModule\Annotation\EtagPool;
 use BEAR\RepositoryModule\Annotation\ResourceObjectPool;
 use BEAR\Resource\InvokerInterface;
 use Koriym\SemanticLogger\SemanticLoggerInterface;
@@ -66,10 +65,8 @@ final class DevModule extends AbstractAppModule
         $this->bind(SemanticLoggerInterface::class)
             ->toProvider(ObserveLoggerProvider::class)->in(Scope::SINGLETON);
 
-        // Without persistent pools every GET is a miss and the log can never show a hit.
+        // Without a persistent pool every GET is a miss and the log can never show a hit.
         $this->bind(AdapterInterface::class)->annotatedWith(ResourceObjectPool::class)
-            ->toProvider(DevPoolProvider::class)->in(Scope::SINGLETON);
-        $this->bind(AdapterInterface::class)->annotatedWith(EtagPool::class)
             ->toProvider(DevPoolProvider::class)->in(Scope::SINGLETON);
     }
 }

@@ -21,6 +21,7 @@ use function array_column;
 use function array_filter;
 use function array_is_list;
 use function array_map;
+use function array_slice;
 use function array_values;
 use function assert;
 use function count;
@@ -119,6 +120,7 @@ final class FakeSqlQuery implements SqlQueryInterface
         return match ($sqlId) {
             'shop_list' => array_map(self::toShop(...), $this->shopsInOrder()),
             'notice_shop_list' => $this->noticeShopList($values['noticeIds']),
+            'notice_latest' => array_slice($this->noticeRows('notice_list', []), 0, $values['limit']),
             default => throw new LogicException("FakeSqlQuery: unknown row list sqlId '{$sqlId}'"),
         };
     }

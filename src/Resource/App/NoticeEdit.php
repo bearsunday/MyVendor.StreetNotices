@@ -8,15 +8,11 @@ use BEAR\RepositoryModule\Annotation\Purge;
 use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\Code;
 use BEAR\Resource\ResourceObject;
-use MyVendor\StreetNotices\Entity\NoticeShop;
 use MyVendor\StreetNotices\Entity\Shop;
 use MyVendor\StreetNotices\Input\NoticeInput;
-use MyVendor\StreetNotices\Query\NoticeCommandInterface;
 use MyVendor\StreetNotices\Query\NoticeQueryInterface;
-use MyVendor\StreetNotices\Query\NoticeShopCommandInterface;
-use MyVendor\StreetNotices\Query\NoticeShopQueryInterface;
 use MyVendor\StreetNotices\Query\ShopQueryInterface;
-use Ray\AuraSqlModule\Annotation\Transactional;
+use MyVendor\StreetNotices\Service\NoticeWriterInterface;
 use Ray\InputQuery\Attribute\Input;
 
 use function array_diff;
@@ -30,13 +26,10 @@ class NoticeEdit extends ResourceObject
     public function __construct(
         private readonly NoticeQueryInterface $notice,
         private readonly ShopQueryInterface $shop,
-        private readonly NoticeCommandInterface $noticeCmd,
-        private readonly NoticeShopCommandInterface $noticeShopCmd,
-        private readonly NoticeShopQueryInterface $noticeShop,
+        private readonly NoticeWriterInterface $writer,
     ) {
     }
 
-    #[Transactional]
     #[Purge(uri: 'app://self/notices')]
     #[Purge(uri: 'app://self/notice-feed')]
     #[Purge(uri: 'app://self/notice?noticeId={noticeId}')]
@@ -59,12 +52,7 @@ class NoticeEdit extends ResourceObject
             return $this;
         }
 
-        $formerShopIds = array_map(static fn (NoticeShop $shop): int => $shop->shopId, $this->noticeShop->list([$noticeId]));
-        $this->noticeCmd->update($noticeId, $input->title, $input->body);
-        $this->noticeShopCmd->clear($noticeId);
-        foreach ($input->shopIds as $shopId) {
-            $this->noticeShopCmd->link($noticeId, $shopId);
-        }
+        $formerShopIds = $this->writer->update($noticeId, $input);
 
         $this->code = Code::SEE_OTHER;
         $this->headers['Location'] = '/office-notice?noticeId=' . $noticeId;

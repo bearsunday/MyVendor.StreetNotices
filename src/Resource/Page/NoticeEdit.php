@@ -29,10 +29,13 @@ class NoticeEdit extends ResourceObject
             'shopIds' => $shopIds,
         ]);
         $this->code = $app->code;
-        $this->body = $app->body;
         if ($app->code === Code::SEE_OTHER) {
             $this->headers['Location'] = $app->headers['Location'];
+
+            return $this;
         }
+
+        $this->body = $app->body;
 
         return $this;
     }

@@ -13,13 +13,11 @@ use MyVendor\StreetNotices\Entity\Notice;
 use MyVendor\StreetNotices\Entity\NoticeShop;
 use MyVendor\StreetNotices\Entity\Shop;
 use MyVendor\StreetNotices\Input\NoticeInput;
-use MyVendor\StreetNotices\Query\NoticeCommandInterface;
-use MyVendor\StreetNotices\Query\NoticeShopCommandInterface;
 use MyVendor\StreetNotices\Query\ShopQueryInterface;
 use MyVendor\StreetNotices\Service\ClockInterface;
 use MyVendor\StreetNotices\Service\IdGeneratorInterface;
 use MyVendor\StreetNotices\Service\NoticePages;
-use Ray\AuraSqlModule\Annotation\Transactional;
+use MyVendor\StreetNotices\Service\NoticeWriterInterface;
 use Ray\InputQuery\Attribute\Input;
 
 use function array_diff;
@@ -31,8 +29,7 @@ class OfficeNotices extends ResourceObject
     public function __construct(
         private readonly NoticePages $noticePages,
         private readonly ShopQueryInterface $shop,
-        private readonly NoticeCommandInterface $noticeCmd,
-        private readonly NoticeShopCommandInterface $noticeShopCmd,
+        private readonly NoticeWriterInterface $writer,
         private readonly ClockInterface $clock,
         private readonly IdGeneratorInterface $idGenerator,
     ) {
@@ -67,7 +64,6 @@ class OfficeNotices extends ResourceObject
         return $this;
     }
 
-    #[Transactional]
     #[Purge(uri: 'app://self/notices')]
     #[Purge(uri: 'app://self/notice-feed')]
     #[Purge(uri: 'app://self/shop?shopId={changedShopIds*}')]
@@ -84,10 +80,7 @@ class OfficeNotices extends ResourceObject
         }
 
         $noticeId = $this->idGenerator->next();
-        $this->noticeCmd->add($noticeId, $input->title, $input->body, $this->clock->now());
-        foreach ($input->shopIds as $shopId) {
-            $this->noticeShopCmd->link($noticeId, $shopId);
-        }
+        $this->writer->add($noticeId, $input, $this->clock->now());
 
         $this->code = Code::CREATED;
         $this->headers['Location'] = '/office-notice?noticeId=' . $noticeId;

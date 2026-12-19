@@ -42,7 +42,7 @@ final readonly class NoticePages
     /** The newest notices with their shops, on one page with no next page. */
     public function latest(int $count): NoticePage
     {
-        [, , $notices] = $this->page($this->notice->list($count), 1, $count);
+        $notices = $this->noticeFactory->fromRows($this->notice->latest($count));
 
         return new NoticePage(1, 1, $notices, $this->shopsByNotice($notices));
     }
@@ -56,9 +56,9 @@ final readonly class NoticePages
     }
 
     /** @return array{int, int, list<Notice>} */
-    private function page(PagesInterface $pages, int $page, int $perPage = self::PER_PAGE): array
+    private function page(PagesInterface $pages, int $page): array
     {
-        $lastPage = max(1, (int) ceil(count($pages) / $perPage));
+        $lastPage = max(1, (int) ceil(count($pages) / self::PER_PAGE));
         $page = min(max(1, $page), $lastPage);
         $noticePage = $pages[$page];
         assert($noticePage instanceof Page);

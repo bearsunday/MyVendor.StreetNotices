@@ -6,6 +6,7 @@ namespace MyVendor\StreetNotices\Http;
 
 use BEAR\Dev\Http\HttpResource;
 use BEAR\Resource\ResourceInterface;
+use MyVendor\StreetNotices\Injector;
 use PDO;
 use PHPUnit\Framework\TestCase;
 
@@ -51,6 +52,23 @@ final class NoticeFeedTest extends TestCase
         $feed = $this->decode((string) $ro->view);
         $this->assertCount(10, $feed['notices']);
         $this->assertSame(['noticeId', 'title', 'postedAt', 'shops'], array_keys($feed['notices'][0]));
+    }
+
+    public function testTheHomepageRevalidatesBeforeEachUse(): void
+    {
+        $ro = $this->resource->get('/notice-feed');
+
+        $this->assertArrayHasKey('ETag', $ro->headers);
+        $this->assertSame('max-age=0', $ro->headers['Cache-Control']);
+    }
+
+    public function testAnotherSiteMayAskBeforeReading(): void
+    {
+        $ro = Injector::getInstance('test-hal-app')->getInstance(ResourceInterface::class)->options('page://self/notice-feed');
+
+        $this->assertSame(200, $ro->code);
+        $this->assertSame('*', $ro->headers['Access-Control-Allow-Origin']);
+        $this->assertSame('If-None-Match', $ro->headers['Access-Control-Allow-Headers']);
     }
 
     public function testTheLinkOpensTheNoticeForShoppers(): void
