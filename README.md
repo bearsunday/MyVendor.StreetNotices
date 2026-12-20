@@ -2,7 +2,7 @@
 
 ## Description
 
-The office of a shopping street posts notices of sales and holidays, and fixes or removes them when plans change. Shoppers read the newest notices, and the notices of each shop on its page.
+The office of a shopping street posts notices of sales and holidays, and fixes or removes them when plans change. Shoppers read the newest notices, and the notices of each shop on its page. The street's homepage reads the newest notices from the app to show them on its own pages.
 
 ## Setup
 
@@ -24,6 +24,8 @@ Open http://127.0.0.1:8080/ in a browser. The office works from http://127.0.0.1
 In production, set `STREET_NOTICES_ALLOWED_ORIGIN` to the origin the site is served from (for example `https://notices.example.com`); the forms accept only posts from it.
 
 From the command line, `composer app get /notices` answers with the app resource and `composer page get /notices` with the page, both as HAL; `BEAR_CONTEXT=cli-html-app php bin/page.php get /notices` prints the HTML.
+
+The homepage reads http://127.0.0.1:8080/notice-feed: the ten newest notices as HAL, each with its title, its posting time in UTC, the names of its shops, and a `goNotice` link to its page for shoppers. Any site may read it.
 
 ```bash
 composer tests

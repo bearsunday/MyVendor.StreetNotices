@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace MyVendor\StreetNotices\Resource\App;
 
+use BEAR\RepositoryModule\Annotation\Cacheable;
+use BEAR\RepositoryModule\Annotation\DependsOn;
 use BEAR\Resource\Annotation\JsonSchema;
 use BEAR\Resource\Annotation\Link;
 use BEAR\Resource\Code;
@@ -14,6 +16,7 @@ use MyVendor\StreetNotices\Service\NoticePages;
 
 use function array_map;
 
+#[Cacheable]
 class Shop extends ResourceObject
 {
     public function __construct(
@@ -27,6 +30,7 @@ class Shop extends ResourceObject
     #[Link(rel: 'goShopList', href: 'app://self/shops')]
     #[Link(rel: 'goNoticeList', href: 'app://self/notices')]
     #[JsonSchema('shop.json')]
+    #[DependsOn(uri: 'app://self/shop-notice-ids?shopId={shopId}')]
     public function onGet(int $shopId, int $page = 1): static
     {
         $shop = $this->shop->item($shopId);

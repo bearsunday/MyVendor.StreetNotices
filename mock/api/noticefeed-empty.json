@@ -1,0 +1,12 @@
+{
+    "notices": [],
+    "_links": {
+        "self": {
+            "href": "/notice-feed"
+        },
+        "goNotice": {
+            "href": "/notice{?noticeId}",
+            "templated": true
+        }
+    }
+}

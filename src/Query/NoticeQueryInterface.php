@@ -20,6 +20,14 @@ interface NoticeQueryInterface
     #[Pager(perPage: 'perPage')]
     public function list(int $perPage = 20): PagesInterface;
 
+    /**
+     * The newest notices, without counting them.
+     *
+     * @return list<array<string, mixed>>
+     */
+    #[DbQuery('notice_latest')]
+    public function latest(int $limit): array;
+
     /** The notices the shop is in, newest first. */
     #[DbQuery('notice_list_by_shop')]
     #[Pager(perPage: 'perPage')]

@@ -8,7 +8,10 @@ declare(strict_types=1);
  * The browser keeps /persist in IndexedDB. The first visit and a reset start the database from the sample data.
  */
 
+use BEAR\RepositoryModule\Annotation\ResourceObjectPool;
 use MyVendor\StreetNotices\Bootstrap;
+use MyVendor\StreetNotices\Injector;
+use Symfony\Component\Cache\Adapter\AdapterInterface;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
@@ -25,6 +28,14 @@ if (($_SERVER['REQUEST_URI'] ?? '') === '/?reset') {
     if (! copy($seed, $database)) {
         http_response_code(500);
         echo "デモのデータを戻せませんでした\n";
+        exit(0);
+    }
+
+    // The cache outlives the request while php-cgi-wasm keeps PHP running, and would show the data from before.
+    $cache = Injector::getInstance('prod-html-app')->getInstance(AdapterInterface::class, ResourceObjectPool::class);
+    if (! $cache->clear()) {
+        http_response_code(500);
+        echo "デモのデータは戻しましたが、キャッシュを消しきれませんでした\n";
         exit(0);
     }
 

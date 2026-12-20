@@ -69,6 +69,14 @@
         {"href": "#goShopList"},
         {"href": "#goNoticeList"}
       ]},
+      {"id": "NoticeFeed", "title": "ホームページ向けのお知らせの一覧", "doc": {"value": "商店街のホームページが読み込む、新しく載せた順の 10 件。本文は入れない。ほかのサイトのページからも読める。"}, "descriptor": [
+        {"href": "#noticeId"},
+        {"href": "#title"},
+        {"href": "#postedAt"},
+        {"href": "#shopId"},
+        {"href": "#shopName"},
+        {"href": "#goNotice"}
+      ]},
       {"id": "OfficeNoticeList", "title": "事務局のお知らせの一覧", "doc": {"value": "お知らせの一覧と同じ並びの全部のお知らせと、新しく載せるフォーム。"}, "descriptor": [
         {"href": "#noticeId"},
         {"href": "#title"},
@@ -99,9 +107,10 @@
       ]},
 
       {"id": "goNoticeList", "type": "safe", "rt": "#NoticeList", "title": "お知らせの一覧を見る", "doc": {"value": "最初に開く画面。ログインはない。"}, "tag": "actor-shopper actor-office feature-notice flow-shopper-see-new-notices flow-shopper-check-shop-notices flow-office-post-notice flow-office-remove-notice", "descriptor": [{"href": "#page"}]},
-      {"id": "goNotice", "type": "safe", "rt": "#Notice", "title": "お知らせを開く", "tag": "actor-shopper actor-office feature-notice flow-shopper-see-new-notices flow-office-post-notice flow-office-fix-notice flow-office-remove-notice", "descriptor": [{"href": "#noticeId"}]},
+      {"id": "goNotice", "type": "safe", "rt": "#Notice", "title": "お知らせを開く", "tag": "actor-shopper actor-office actor-homepage feature-notice flow-shopper-see-new-notices flow-office-post-notice flow-office-fix-notice flow-office-remove-notice flow-homepage-load-notices", "descriptor": [{"href": "#noticeId"}]},
       {"id": "goShopList", "type": "safe", "rt": "#ShopList", "title": "お店の一覧を見る", "doc": {"value": "全部のお店を 1 ページで。"}, "tag": "actor-shopper feature-shop flow-shopper-check-shop-notices"},
       {"id": "goShop", "type": "safe", "rt": "#Shop", "title": "お店を開く", "tag": "actor-shopper actor-office feature-shop flow-shopper-check-shop-notices flow-office-post-notice flow-office-fix-notice flow-office-remove-notice", "descriptor": [{"href": "#shopId"}, {"href": "#page"}]},
+      {"id": "goNoticeFeed", "type": "safe", "rt": "#NoticeFeed", "title": "ホームページ向けのお知らせの一覧を読み込む", "doc": {"value": "アプリの外（商店街のホームページ）から読み込む。どの画面にもリンクは無い。ログインはない。"}, "tag": "actor-homepage feature-homepage flow-homepage-load-notices"},
       {"id": "goOfficeNoticeList", "type": "safe", "rt": "#OfficeNoticeList", "title": "事務局のお知らせの一覧を見る", "doc": {"value": "事務局の作業はここから始める。ログインはない。"}, "tag": "actor-office feature-office flow-office-post-notice flow-office-fix-notice flow-office-remove-notice", "descriptor": [{"href": "#page"}]},
       {"id": "goOfficeNotice", "type": "safe", "rt": "#OfficeNotice", "title": "事務局のお知らせを開く", "tag": "actor-office feature-office flow-office-fix-notice flow-office-remove-notice", "descriptor": [{"href": "#noticeId"}]},
       {"id": "doCreateNotice", "type": "unsafe", "rt": "#OfficeNotice", "title": "お知らせを載せる", "doc": {"value": "載せるとすぐ買い物に来る人に見える。もう一度送ると、もう 1 件載る。"}, "tag": "actor-office feature-office flow-office-post-notice", "descriptor": [{"href": "#title"}, {"href": "#body"}, {"href": "#shopIds"}]},

@@ -10,6 +10,7 @@ use BEAR\Dev\Story\StoryResource;
 use BEAR\Resource\ResourceInterface;
 use Override;
 use PDOException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\DataProviderExternal;
 
 use function copy;
@@ -70,10 +71,39 @@ final class PersistedStoryTest extends AbstractStoryTest
         $this->assertSame(8, (int) $this->pdo?->fetchValue('SELECT COUNT(*) FROM shops'));
     }
 
+    /** @return iterable<string, array{list<int>}> */
+    public static function shopIdsForAGoneNotice(): iterable
+    {
+        yield 'with shops' => [[1]];
+        yield 'for the whole street' => [[]];
+    }
+
+    /** @param list<int> $shopIds */
+    #[DataProvider('shopIdsForAGoneNotice')]
+    public function testEditingANoticeGoneByTheTimeOfTheWriteIsNotFoundAndWritesNothing(array $shopIds): void
+    {
+        $this->assertSame(303, $this->resource()->delete('app://self/notice-delete', ['noticeId' => self::YEAR_END])->code);
+        $before = $this->rowCounts();
+
+        $put = $this->resource()->put('app://self/notice-edit', ['noticeId' => self::YEAR_END, 'title' => '年末年始の営業', 'body' => '本文', 'shopIds' => $shopIds]);
+
+        $this->assertSame(404, $put->code);
+        $this->assertSame($before, $this->rowCounts());
+    }
+
     public function testTheDatabaseRefusesALinkToAShopThatDoesNotExist(): void
     {
         $this->expectException(PDOException::class);
 
         $this->pdo?->perform('INSERT INTO notice_shops (notice_id, shop_id) VALUES (:notice, 99)', ['notice' => self::YEAR_END]);
+    }
+
+    /** @return array{int, int} */
+    private function rowCounts(): array
+    {
+        return [
+            (int) $this->pdo?->fetchValue('SELECT COUNT(*) FROM notices'),
+            (int) $this->pdo?->fetchValue('SELECT COUNT(*) FROM notice_shops'),
+        ];
     }
 }

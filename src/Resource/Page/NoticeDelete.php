@@ -23,10 +23,13 @@ class NoticeDelete extends ResourceObject
     {
         $app = $this->resource->delete('app://self/notice-delete', ['noticeId' => $noticeId]);
         $this->code = $app->code;
-        $this->body = $app->body;
         if ($app->code === Code::SEE_OTHER) {
             $this->headers['Location'] = $app->headers['Location'];
+
+            return $this;
         }
+
+        $this->body = $app->body;
 
         return $this;
     }

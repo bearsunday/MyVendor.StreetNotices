@@ -19,7 +19,7 @@ use function count;
 use function max;
 use function min;
 
-/** Pages of notices for the notice list, the office's list and a shop: 20 a page, newest first. */
+/** Pages of notices for the notice list, the office's list, a shop and the homepage feed, newest first. */
 final readonly class NoticePages
 {
     public const int PER_PAGE = 20;
@@ -37,6 +37,14 @@ final readonly class NoticePages
         [$page, $lastPage, $notices] = $this->page($this->notice->list(self::PER_PAGE), $page);
 
         return new NoticePage($page, $lastPage, $notices, $this->shopsByNotice($notices));
+    }
+
+    /** The newest notices with their shops, on one page with no next page. */
+    public function latest(int $count): NoticePage
+    {
+        $notices = $this->noticeFactory->fromRows($this->notice->latest($count));
+
+        return new NoticePage(1, 1, $notices, $this->shopsByNotice($notices));
     }
 
     /** The notices the shop is in, without their shops. */
