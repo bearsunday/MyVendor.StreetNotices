@@ -81,6 +81,8 @@ r = await request('GET', '/notices');
 expect(r.html.includes(title), 'the notice list does not show the posted notice');
 r = await request('GET', '/shop?shopId=1');
 expect(r.html.includes(title), 'the shop does not show the posted notice');
+r = await request('GET', '/notice-feed');
+expect(r.status === 200 && r.html.includes(title), 'the notice feed does not show the posted notice');
 
 // Reset before any error page: a failed request restarts PHP, which empties the cache by itself.
 r = await request('GET', '/?reset');
@@ -89,6 +91,8 @@ r = await request('GET', '/notices');
 expect(r.status === 200 && !r.html.includes(title), 'the posted notice is still in the list after a reset');
 r = await request('GET', '/shop?shopId=1');
 expect(r.status === 200 && !r.html.includes(title), 'the posted notice is still in the shop after a reset');
+r = await request('GET', '/notice-feed');
+expect(r.status === 200 && !r.html.includes(title), 'the posted notice is still in the feed after a reset');
 
 // The rest runs with the wireframe look, through an error page.
 r = await request('GET', '/?level=2');
