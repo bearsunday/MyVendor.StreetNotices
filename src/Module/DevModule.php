@@ -28,8 +28,8 @@ final class DevModule extends AbstractAppModule
 {
     private const string ORIGINAL_INVOKER = 'original_invoker';
 
-    // Body generations and cache-log sessions are pruned by separate counters; keep
-    // them equal so no retained log points at a pruned body.
+    // Body generations and cache-log sessions are pruned by separate counters. The body
+    // store prunes before the request's log is written, so it keeps one generation more.
     private const int KEEP = 100;
 
     #[Override]
@@ -51,7 +51,7 @@ final class DevModule extends AbstractAppModule
         // reads visible in the tree.
         $this->bind(RecordedMethods::class)->annotatedWith(Recorded::class)
             ->toInstance(new RecordedMethods(RecordedMethods::WITH_READS));
-        $this->bind(BodyStoreInterface::class)->toInstance(new FileBodyStore($bodyDir, self::KEEP));
+        $this->bind(BodyStoreInterface::class)->toInstance(new FileBodyStore($bodyDir, self::KEEP + 1));
         $this->install(new EventSourcingModule());
 
         // The cache log module owns the writer and the shutdown flush, so the application

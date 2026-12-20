@@ -31,18 +31,18 @@ if (($_SERVER['REQUEST_URI'] ?? '') === '/?reset') {
         exit(0);
     }
 
-    $kept = array_filter(glob($sessions . '/*') ?: [], static fn (string $session): bool => ! unlink($session));
-    if ($kept !== []) {
-        http_response_code(500);
-        echo "デモのデータは戻しましたが、セッションを消しきれませんでした\n";
-        exit(0);
-    }
-
     // The cache outlives the request while php-cgi-wasm keeps PHP running, and would show the data from before.
     $cache = Injector::getInstance('prod-html-app')->getInstance(AdapterInterface::class, ResourceObjectPool::class);
     if (! $cache->clear()) {
         http_response_code(500);
         echo "デモのデータは戻しましたが、キャッシュを消しきれませんでした\n";
+        exit(0);
+    }
+
+    $kept = array_filter(glob($sessions . '/*') ?: [], static fn (string $session): bool => ! unlink($session));
+    if ($kept !== []) {
+        http_response_code(500);
+        echo "デモのデータは戻しましたが、セッションを消しきれませんでした\n";
         exit(0);
     }
 
